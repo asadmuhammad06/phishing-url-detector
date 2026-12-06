@@ -8,8 +8,7 @@ classification models, and serving predictions in a Streamlit application.
 - [x] Inspect and clean the source dataset.
 - [x] Extract URL-based features.
 - [x] Train and evaluate Gaussian Naive Bayes, KNN, and MLP classifiers.
-- [x] Generate confusion matrices and a model-comparison chart.
-- [ ] Build an interactive Streamlit app.
+- [x] Add model visualizations and an interactive Streamlit app.
 
 ## Dataset
 
@@ -39,19 +38,39 @@ lexical features from each URL, such as URL/host/path lengths, character
 counts, HTTPS/IP-host flags, and suspicious keyword indicators. It does not
 visit URLs or make DNS or other network requests.
 
-## Model training and results
+## Setup
 
-After cleaning the dataset, train the classifiers and generate local model and
-evaluation artifacts with:
+Use the project virtual environment and install dependencies with:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+## Tests
+
+Run the focused dataset-cleaning tests with:
+
+```powershell
+python -m unittest discover -s tests
+```
+
+After cleaning, train the classifiers and create local model and evaluation
+artifacts with:
 
 ```powershell
 python -m phishing_detector.modeling
 ```
 
-Training uses a stratified 80/20 holdout split grouped by URL, so repeated URLs
-cannot appear in both training and test sets. The reported precision, recall,
-and F1 score treat label `0` (phishing) as the positive class. Evaluation on
-47,151 held-out records produced:
+Once training has completed, launch the application with:
+
+```powershell
+streamlit run app.py
+```
+
+Training uses a stratified 80/20 holdout split grouped by URL, so repeated
+URLs cannot appear in both training and test sets. The reported precision,
+recall, and F1 score treat label `0` (phishing) as the positive class.
+Evaluation on 47,151 held-out records produced:
 
 | Model | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
@@ -63,19 +82,3 @@ Confusion matrices, the model-comparison chart, fitted classifiers, and
 full-precision metrics are written under `artifacts/models/` and are excluded
 from Git. These results are from one held-out split and do not guarantee
 performance on URLs or sources outside this dataset.
-
-## Setup
-
-Use the project virtual environment and install dependencies with:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-## Tests
-
-Run the project tests with:
-
-```powershell
-python -m unittest discover -s tests
-```
