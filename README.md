@@ -6,7 +6,7 @@ classification models, and serving predictions in a Streamlit application.
 ## Project status
 
 - [x] Inspect and clean the source dataset.
-- [ ] Extract URL-based features.
+- [x] Extract URL-based features.
 - [ ] Train and evaluate Gaussian Naive Bayes, KNN, and MLP classifiers.
 - [ ] Add model visualizations and an interactive Streamlit app.
 
@@ -32,6 +32,11 @@ By default, this writes `artifacts/cleaned_dataset.csv`. The cleaner trims
 surrounding text whitespace, validates required columns, missing values, and
 binary labels, and removes exact duplicate records. It deliberately does not
 collapse distinct records that happen to contain the same URL.
+
+The feature extractor in `phishing_detector/features.py` derives numeric
+lexical features from each URL, such as URL/host/path lengths, character
+counts, HTTPS/IP-host flags, and suspicious keyword indicators. It does not
+visit URLs or make DNS or other network requests.
 
 ## Setup
 

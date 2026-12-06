@@ -3,6 +3,11 @@ import unittest
 import pandas as pd
 
 from phishing_detector.data import clean_dataset
+from phishing_detector.features import (
+    FEATURE_COLUMNS,
+    extract_feature_frame,
+    extract_url_features,
+)
 
 
 class CleanDatasetTests(unittest.TestCase):
@@ -35,6 +40,31 @@ class CleanDatasetTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "only 0 and 1"):
             clean_dataset(data)
+
+
+class UrlFeatureTests(unittest.TestCase):
+    def test_extracts_lexical_features_without_network_access(self):
+        features = extract_url_features("https://192.0.2.1/login?account=user")
+
+        self.assertEqual(features["has_https"], 1)
+        self.assertEqual(features["has_ip_hostname"], 1)
+        self.assertEqual(features["path_segment_count"], 1)
+        self.assertEqual(features["has_suspicious_keyword"], 1)
+        self.assertEqual(set(features), set(FEATURE_COLUMNS))
+
+    def test_accepts_hostnames_without_scheme_and_preserves_series_index(self):
+        urls = pd.Series(["example.com/path", "example.org"], index=[4, 9])
+
+        features = extract_feature_frame(urls)
+
+        self.assertEqual(features.index.tolist(), [4, 9])
+        self.assertEqual(features.columns.tolist(), list(FEATURE_COLUMNS))
+        self.assertEqual(features["has_https"].tolist(), [0, 0])
+
+    def test_rejects_empty_or_malformed_urls(self):
+        for url in (" ", "https://[broken"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                extract_url_features(url)
 
 
 if __name__ == "__main__":
