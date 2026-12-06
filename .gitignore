@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local phishing-detector data and generated artifacts
+PhiUSIIL_Phishing_URL_Dataset.csv
+artifacts/
+data/processed/
+
+# Local project settings
+.env.*
+!.env.example
+.vscode/
