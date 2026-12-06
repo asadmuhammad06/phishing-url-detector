@@ -8,6 +8,7 @@ from phishing_detector.features import (
     extract_feature_frame,
     extract_url_features,
 )
+from phishing_detector.modeling import evaluate_predictions, split_by_url
 
 
 class CleanDatasetTests(unittest.TestCase):
@@ -65,6 +66,44 @@ class UrlFeatureTests(unittest.TestCase):
         for url in (" ", "https://[broken"):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 extract_url_features(url)
+
+
+class ModelEvaluationTests(unittest.TestCase):
+    def test_metrics_use_phishing_label_zero_as_positive(self):
+        metrics = evaluate_predictions([0, 0, 1, 1], [0, 1, 0, 1])
+
+        self.assertAlmostEqual(metrics["accuracy"], 0.5)
+        self.assertAlmostEqual(metrics["precision"], 0.5)
+        self.assertAlmostEqual(metrics["recall"], 0.5)
+        self.assertAlmostEqual(metrics["f1"], 0.5)
+
+    def test_split_keeps_repeated_urls_together(self):
+        data = pd.DataFrame(
+            [
+                {"URL": f"https://site-{i}.com", "label": i % 2}
+                for i in range(20)
+                for _ in range(2 if i == 0 else 1)
+            ]
+        )
+
+        train_indices, test_indices = split_by_url(data, random_state=3)
+        train_urls = set(data.iloc[train_indices]["URL"])
+        test_urls = set(data.iloc[test_indices]["URL"])
+
+        self.assertFalse(train_urls & test_urls)
+        self.assertEqual(set(data.iloc[train_indices]["label"]), {0, 1})
+        self.assertEqual(set(data.iloc[test_indices]["label"]), {0, 1})
+
+    def test_split_rejects_urls_with_conflicting_labels(self):
+        data = pd.DataFrame(
+            [
+                {"URL": "https://same.example", "label": 0},
+                {"URL": "https://same.example", "label": 1},
+            ]
+        )
+
+        with self.assertRaisesRegex(ValueError, "conflicting labels"):
+            split_by_url(data)
 
 
 if __name__ == "__main__":
